@@ -1,0 +1,23 @@
+services:
+  runner:
+    build: .
+    restart: unless-stopped
+    privileged: true
+    environment:
+      API_KEY: ${API_KEY:?set API_KEY in .env}
+      BIND: 0.0.0.0:3000
+      DATABASE_URL: sqlite:///data/runner.db
+      DATA_DIR: /data
+      CONCURRENCY: ${CONCURRENCY:-1}
+      RETENTION_SECS: ${RETENTION_SECS:-604800}
+      MAX_LOG_BYTES: ${MAX_LOG_BYTES:-10485760}
+      RUST_LOG: ${RUST_LOG:-tiny_runner=info,tower_http=info}
+      ALLOWED_IPS: ${ALLOWED_IPS:-}
+    ports:
+      - "${RUNNER_PORT:-3000}:3000"
+    volumes:
+      - runner-data:/data
+      - ${OUTPUT_DIR:-./output}:/output
+
+volumes:
+  runner-data:
