@@ -6,7 +6,7 @@ services:
     environment:
       API_KEY: ${API_KEY:?set API_KEY in .env}
       BIND: 0.0.0.0:3000
-      DATABASE_URL: sqlite:///data/runner.db
+      DATABASE_URL: sqlite:///data/runner.db?mode=rwc
       DATA_DIR: /data
       CONCURRENCY: ${CONCURRENCY:-1}
       RETENTION_SECS: ${RETENTION_SECS:-604800}

@@ -11,7 +11,7 @@ RUN apt-get update \
 COPY --from=build /app/target/release/tiny-runner /usr/local/bin/tiny-runner
 RUN mkdir -p /data /var/lib/containers
 ENV BIND=0.0.0.0:3000 \
-    DATABASE_URL=sqlite:///data/runner.db \
+    DATABASE_URL=sqlite:///data/runner.db?mode=rwc \
     DATA_DIR=/data \
     CONCURRENCY=1 \
     RETENTION_SECS=604800 \

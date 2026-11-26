@@ -34,7 +34,7 @@ impl Config {
             api_key: get("API_KEY")?,
             allowed_ips,
             database_url: std::env::var("DATABASE_URL")
-                .unwrap_or_else(|_| "sqlite://data/runner.db".into()),
+                .unwrap_or_else(|_| "sqlite:///data/runner.db?mode=rwc".into()),
             data_dir: std::env::var("DATA_DIR")
                 .unwrap_or_else(|_| "data".into())
                 .into(),
