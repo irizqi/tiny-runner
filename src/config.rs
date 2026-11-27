@@ -20,11 +20,8 @@ impl Config {
         let get = |k: &str| std::env::var(k).map_err(|_| format!("{k} is required"));
         let allowed_ips = std::env::var("ALLOWED_IPS")
             .ok()
-            .map(|v| {
-                v.split(',')
-                    .map(|s| s.trim().parse().map_err(|_| format!("invalid IP: {s}")))
-                    .collect()
-            })
+            .filter(|v| !v.trim().is_empty())
+            .map(|v| parse_allowed_ips(&v))
             .transpose()?;
         Ok(Self {
             bind: std::env::var("BIND")
@@ -44,9 +41,26 @@ impl Config {
         })
     }
 }
+fn parse_allowed_ips(value: &str) -> Result<HashSet<IpAddr>, String> {
+    value
+        .split(',')
+        .map(|s| s.trim().parse().map_err(|_| format!("invalid IP: {s}")))
+        .collect()
+}
+
 fn parse_env<T: std::str::FromStr>(key: &str, default: T) -> Result<T, String> {
     match std::env::var(key) {
         Ok(v) => v.parse().map_err(|_| format!("invalid {key}")),
         Err(_) => Ok(default),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_allowed_ips;
+
+    #[test]
+    fn parses_comma_separated_ips() {
+        assert_eq!(parse_allowed_ips("127.0.0.1, ::1").unwrap().len(), 2);
     }
 }

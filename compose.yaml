@@ -13,11 +13,13 @@ services:
       MAX_LOG_BYTES: ${MAX_LOG_BYTES:-10485760}
       RUST_LOG: ${RUST_LOG:-tiny_runner=info,tower_http=info}
       ALLOWED_IPS: ${ALLOWED_IPS:-}
+      CONTAINER_HOST: unix:///run/podman/podman.sock
     ports:
       - "${RUNNER_PORT:-3000}:3000"
     volumes:
       - runner-data:/data
       - ${OUTPUT_DIR:-./output}:/output
+      - ${PODMAN_SOCKET:?set PODMAN_SOCKET to podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}'}:/run/podman/podman.sock
 
 volumes:
   runner-data:

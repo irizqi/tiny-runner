@@ -51,11 +51,11 @@ pub(crate) async fn run_job(s: AppState, id: String, spec: NewJob) {
             .await?;
         let mut log = fs::File::create(&log_path).await?;
         let mut clone = Command::new("git");
-        clone.args(["clone", "--depth=1", "--"]);
+        clone.args(["clone", "--depth=1"]);
         if let Some(r) = &git_ref {
             clone.args(["--branch", r]);
         }
-        clone.arg(&url).arg(&repo).env("GIT_TERMINAL_PROMPT", "0");
+        clone.args(["--"]).arg(&url).arg(&repo).env("GIT_TERMINAL_PROMPT", "0");
         if let Some(token) = &access_token {
             clone
                 .env("GIT_CONFIG_COUNT", "1")
@@ -71,6 +71,8 @@ pub(crate) async fn run_job(s: AppState, id: String, spec: NewJob) {
         if !clone_output.status.success() {
             return Err(anyhowless::Error("git clone failed".into()));
         }
+        let container_id = std::env::var("HOSTNAME")
+            .map_err(|_| anyhowless::Error("HOSTNAME is required for Podman socket builds".into()))?;
         let mut cmd = Command::new("podman");
         cmd.args([
             "run",
@@ -81,10 +83,11 @@ pub(crate) async fn run_job(s: AppState, id: String, spec: NewJob) {
             "--pids-limit=256",
             "--memory=1g",
             "--cpus=1",
-            "-v",
+            "--volumes-from",
         ])
-        .arg(format!("{}:/workspace:Z", repo.display()))
-        .args(["-w", "/workspace"]);
+        .arg(container_id)
+        .args(["-w"])
+        .arg(&repo);
         for (k, v) in &env {
             cmd.arg("-e").arg(format!("{k}={v}"));
         }

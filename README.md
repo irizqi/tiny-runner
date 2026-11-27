@@ -25,15 +25,17 @@ cargo run --release
 ```sh
 cp .env.example .env
 mkdir -p output
-docker compose up --build -d
+export PODMAN_SOCKET=/run/user/$(id -u)/podman/podman.sock
+podman-compose up --build -d
 curl http://localhost:3000/health
 ```
+
+`PODMAN_SOCKET` harus menunjuk socket Podman di Podman machine. Runner memakai socket host, bukan nested Podman; beri akses hanya pada host khusus runner.
 
 Gunakan target output di bawah `/output`, misalnya `/output/my-app`.
 Folder host ditentukan oleh `OUTPUT_DIR` dan default ke `./output`.
 
-Compose menjalankan container dengan `privileged: true` karena Podman berjalan secara nested di dalam container.
-Gunakan hanya pada host khusus runner. Untuk isolasi lebih kuat, jalankan binary langsung dengan rootless Podman di host.
+Compose memberi runner akses penuh ke Podman host lewat socket. Gunakan hanya pada host khusus runner.
 
 ```sh
 docker compose logs -f runner
@@ -70,7 +72,7 @@ curl \
     },
     "target": {
       "type": "dir",
-      "output": "/srv/tiny-runner-output/example",
+      "output": "/output/example",
       "artifact_paths": ["dist"]
     }
   }'
